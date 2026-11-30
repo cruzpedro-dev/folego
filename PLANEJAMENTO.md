@@ -6,10 +6,11 @@ Pasta pessoal (fora do OneDrive da FDC). **Nada da FDC aqui.**
 ## Prompt de retomada (colar numa conversa nova)
 > Leia o `PLANEJAMENTO.md` desta pasta (app-saude). É o meu projeto principal: um app de
 > saúde completo (nutrição, treino, exames, hábitos, treinador com IA, corpo 3D e mapa 3D das academias de
-> Betim). Ainda estamos no planejamento: a IA está decidida (seção 6.1: Groq grátis, só nos exames);
+> Betim). Estamos na Fase 0, **no PC pessoal** (`C:\Users\Nunes\Desktop\all\folego`): etapas 1 (programas) e
+> 2 (estrutura) feitas em 30/11/2026. A IA está decidida (seção 6.1: Groq grátis, só nos exames);
 > a hospedagem está decidida (seção 6.2: Container Apps + Azure SQL Basic; falta o Pedro ativar o Azure para
-> Estudantes); o nome é **Fôlego** (`folego` no código). Próximo passo: a Fase 0, **no PC pessoal**
-> (começar instalando os programas da seção "Fase 0 · plano detalhado"). Siga o plano, me mostre o que vai fazer antes e atualize este arquivo a cada etapa.
+> Estudantes); o nome é **Fôlego** (`folego` no código). Próximo passo: etapa 3 da Fase 0 (login por convite).
+> Siga o plano, me mostre o que vai fazer antes e atualize este arquivo a cada etapa.
 
 ## 1. A ideia em uma frase
 Um app de saúde **geral**, que junta o que hoje está espalhado em vários apps (dieta, treino, água,
@@ -223,12 +224,23 @@ winget install --id Git.Git -e
 winget install --id OpenJS.NodeJS.LTS -e
 ```
 SQL Server Express LocalDB: o Claude passa o passo a passo na hora (não está no winget).
+
+**Instalado no PC pessoal (30/11/2026)**, na pasta `C:\Users\Nunes\Desktop\all\folego` (clone do repositório):
+| Programa | Versão |
+|---|---|
+| .NET SDK | 10.0.400 (já tinha) |
+| Git | já tinha |
+| Node.js | v24.19.0 (já tinha) |
+| GitHub CLI (`gh`) | 2.106.0 |
+| Azure CLI (`az`) | 2.93.0 |
+| SQL Server LocalDB | 2025 (17.0.1000.7), instância `MSSQLLocalDB`. Baixado pelo instalador do SQL Server 2025 Express (`/ACTION=Download /MEDIATYPE=LocalDB`) e instalado pelo `SqlLocalDB.msi` |
+| Entity Framework CLI (`dotnet-ef`) | 10.0.15 (ferramenta global, mesma versão do .NET 10) |
 Atenção: GitHub Pages em repositório **privado** exige GitHub Pro, que é grátis no GitHub Student Developer Pack.
 
 | # | O Claude faz | O Pedro faz |
 |---|---|---|
-| 1 | — | Instalar o .NET 10 SDK, o GitHub CLI, o Azure CLI e o SQL Server Express LocalDB (o Claude passa os comandos `winget`) |
-| 2 | Criar o Git e a estrutura: `api/` (ASP.NET Core + Entity Framework), `web/` (React + TypeScript + Vite, PWA), `tests/`, README, `.gitignore` | — |
+| 1 ✅ | Instalou tudo em 30/11/2026 (ver lista acima) | Aceitou a licença do LocalDB |
+| 2 ✅ | Criou a estrutura em 30/11/2026 (detalhes abaixo da tabela) | — |
 | 3 | Login por convite (ASP.NET Identity), primeira tabela e banco local (LocalDB), com testes | Testar o login no navegador |
 | 4 | — | Entrar no GitHub pelo `gh auth login`; pedir o Student Developer Pack (para o GitHub Pro) |
 | 5 | Criar o repositório **privado** `folego` e enviar o código | — |
@@ -236,6 +248,21 @@ Atenção: GitHub Pages em repositório **privado** exige GitHub Pro, que é gr�
 | 7 | — | Ativar o Azure para Estudantes e mandar as regiões liberadas |
 | 8 | Criar o Azure SQL Basic e o Container Apps pelo `az`; deploy automático da API (imagem no ghcr.io) e do PWA (GitHub Pages) | Aprovar os comandos e conectar o `az login` |
 | 9 | Teste do deploy: abrir o link, criar a conta de teste e entrar | Abrir no celular e instalar o ícone |
+
+**Etapa 2 · o que foi criado (30/11/2026)**
+- `Folego.slnx` + `global.json` (SDK .NET 10, `latestFeature`).
+- `api/Folego.Api`: ASP.NET Core minimal API. EF Core SqlServer 10.0.15, `FolegoDbContext` ainda vazio (tabelas na etapa 3).
+  Endpoints: `/api/status`, `/health` (API de pé), `/health/ready` (fala com o banco; dá 503 até a primeira migração
+  criar o banco `Folego`), `/openapi/v1.json` (só no PC). CORS lido de `Cors:Origens` (no PC: `http://localhost:5173`).
+  Banco do PC: `(localdb)\MSSQLLocalDB`, banco `Folego`, em `appsettings.Development.json`.
+- `tests/Folego.Api.Tests`: xUnit + `WebApplicationFactory` (2 testes: `/health` e `/api/status`), sem banco.
+- `web/`: Vite 8 + React 19 + TypeScript, PWA com `vite-plugin-pwa` (manifesto, service worker, ícones gerados do
+  `public/logo.svg` com `npm run icones`). Tela inicial mostra se a API está conectada. `VITE_API_URL` = endereço da
+  API; `VITE_BASE` = caminho no GitHub Pages (`/folego/`), usado no deploy.
+  `npm audit` aponta 4 avisos moderados no `workbox-build` (só no build do service worker, não vai para o app);
+  o "conserto" sugerido rebaixaria o plugin. Rever na Fase 10.
+- `README.md`, `.gitignore` (.NET + Node + segredos), `.gitattributes`, `web/.env.example`, `.claude/launch.json`.
+- Conferido: `dotnet test` (2 de 2), `npm run build`, `npm run lint`, e a tela no navegador falando com a API.
 
 ## 9. Lançamento (checklist)
 - [ ] Varredura de segredos e dados reais no histórico antes de tornar o repositório público

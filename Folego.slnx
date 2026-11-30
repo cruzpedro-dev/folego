@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/api/">
+    <Project Path="api/Folego.Api/Folego.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Folego.Api.Tests/Folego.Api.Tests.csproj" />
+  </Folder>
+</Solution>
