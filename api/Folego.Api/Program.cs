@@ -1,13 +1,45 @@
+using Folego.Api.Auth;
 using Folego.Api.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Banco: LocalDB no PC (appsettings.Development.json); Azure SQL em produção (variável secreta).
-var connectionString = builder.Configuration.GetConnectionString("Folego")
-    ?? throw new InvalidOperationException("Falta a connection string 'Folego'.");
-builder.Services.AddDbContext<FolegoDbContext>(options => options.UseSqlServer(connectionString));
+// A connection string é lida na hora de usar o banco, para os testes poderem trocar por outra.
+builder.Services.AddDbContext<FolegoDbContext>((servicos, options) =>
+{
+    var connectionString = servicos.GetRequiredService<IConfiguration>().GetConnectionString("Folego")
+        ?? throw new InvalidOperationException("Falta a connection string 'Folego'.");
+    options.UseSqlServer(connectionString);
+});
 
+// Contas: ASP.NET Identity com token Bearer (sem cookie).
+builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
+    .AddBearerToken(IdentityConstants.BearerScheme);
+builder.Services.AddAuthorization();
+builder.Services.AddIdentityCore<Usuario>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+
+        // Senha: comprimento vale mais que regra de símbolo (recomendação do NIST).
+        options.Password.RequiredLength = 10;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddEntityFrameworkStores<FolegoDbContext>()
+    .AddSignInManager()
+    .AddErrorDescriber<ErrosIdentityEmPortugues>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ServicoConvites>();
+
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 // /health: a API está de pé. /health/ready: a API consegue falar com o banco.
@@ -17,9 +49,23 @@ builder.Services.AddHealthChecks()
 // O PWA roda em outro endereço (Vite no PC, GitHub Pages em produção).
 var origensPermitidas = builder.Configuration.GetSection("Cors:Origens").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.WithOrigins(origensPermitidas).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+    policy.WithOrigins(origensPermitidas).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    // No PC, o banco local acompanha o código sozinho. Em produção, a migração entra no deploy (etapa 8).
+    using var escopo = app.Services.CreateScope();
+    await escopo.ServiceProvider.GetRequiredService<FolegoDbContext>().Database.MigrateAsync();
+}
+
+// dotnet run --project api/Folego.Api -- criar-convite [email] [dias]
+if (args is [ComandoCriarConvite.Nome, .. var argumentos])
+{
+    Environment.ExitCode = await ComandoCriarConvite.ExecutarAsync(app.Services, argumentos);
+    return;
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -28,12 +74,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health", new() { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new() { Predicate = check => check.Tags.Contains("ready") });
 
 app.MapGet("/api/status", () => new { app = "Fôlego", versao = "0.1.0" })
     .WithName("Status");
+
+app.MapAuth();
 
 app.Run();
 

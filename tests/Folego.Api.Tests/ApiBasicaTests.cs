@@ -1,13 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Folego.Api.Tests;
 
-/// <summary>Testes que sobem a API em memória (sem banco) e chamam os endpoints básicos.</summary>
-public class ApiBasicaTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+/// <summary>Endpoints básicos: a API está de pé e fala com o banco.</summary>
+public class ApiBasicaTests(FabricaApi fabrica) : IClassFixture<FabricaApi>
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private readonly HttpClient _client = fabrica.CreateClient();
 
     [Fact]
     public async Task Health_responde_ok()
@@ -16,6 +15,14 @@ public class ApiBasicaTests(WebApplicationFactory<Program> factory) : IClassFixt
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal("Healthy", await resposta.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Health_ready_consegue_falar_com_o_banco()
+    {
+        var resposta = await _client.GetAsync("/health/ready");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
     [Fact]

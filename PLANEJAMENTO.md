@@ -6,10 +6,11 @@ Pasta pessoal (fora do OneDrive da FDC). **Nada da FDC aqui.**
 ## Prompt de retomada (colar numa conversa nova)
 > Leia o `PLANEJAMENTO.md` desta pasta (app-saude). É o meu projeto principal: um app de
 > saúde completo (nutrição, treino, exames, hábitos, treinador com IA, corpo 3D e mapa 3D das academias de
-> Betim). Estamos na Fase 0, **no PC pessoal** (`C:\Users\Nunes\Desktop\all\folego`): etapas 1 (programas) e
-> 2 (estrutura) feitas em 30/11/2026. A IA está decidida (seção 6.1: Groq grátis, só nos exames);
+> Betim). Estamos na Fase 0, **no PC pessoal** (`C:\Users\Nunes\Desktop\all\folego`): etapas 1 (programas),
+> 2 (estrutura) e 3 (login por convite) feitas em 30/11/2026. A IA está decidida (seção 6.1: Groq grátis, só nos exames);
 > a hospedagem está decidida (seção 6.2: Container Apps + Azure SQL Basic; falta o Pedro ativar o Azure para
-> Estudantes); o nome é **Fôlego** (`folego` no código). Próximo passo: etapa 3 da Fase 0 (login por convite).
+> Estudantes); o nome é **Fôlego** (`folego` no código). Próximo passo: etapa 4 da Fase 0 (o Pedro faz `gh auth login`
+> e pede o Student Developer Pack), depois etapas 5 e 6 (enviar o código e CI no GitHub Actions).
 > Siga o plano, me mostre o que vai fazer antes e atualize este arquivo a cada etapa.
 
 ## 1. A ideia em uma frase
@@ -241,7 +242,7 @@ Atenção: GitHub Pages em repositório **privado** exige GitHub Pro, que é gr�
 |---|---|---|
 | 1 ✅ | Instalou tudo em 30/11/2026 (ver lista acima) | Aceitou a licença do LocalDB |
 | 2 ✅ | Criou a estrutura em 30/11/2026 (detalhes abaixo da tabela) | — |
-| 3 | Login por convite (ASP.NET Identity), primeira tabela e banco local (LocalDB), com testes | Testar o login no navegador |
+| 3 ✅ | Login por convite feito em 30/11/2026 (detalhes abaixo da tabela) | Testar o login no navegador |
 | 4 | — | Entrar no GitHub pelo `gh auth login`; pedir o Student Developer Pack (para o GitHub Pro) |
 | 5 | Criar o repositório **privado** `folego` e enviar o código | — |
 | 6 | CI no GitHub Actions: compila e roda os testes a cada envio | — |
@@ -263,6 +264,29 @@ Atenção: GitHub Pages em repositório **privado** exige GitHub Pro, que é gr�
   o "conserto" sugerido rebaixaria o plugin. Rever na Fase 10.
 - `README.md`, `.gitignore` (.NET + Node + segredos), `.gitattributes`, `web/.env.example`, `.claude/launch.json`.
 - Conferido: `dotnet test` (2 de 2), `npm run build`, `npm run lint`, e a tela no navegador falando com a API.
+
+**Etapa 3 · login por convite (30/11/2026)**
+- **Contas**: ASP.NET Identity (`Usuario` = `IdentityUser` + `Nome` + `CriadoEm`), login pelo e-mail.
+  Token **Bearer** (accessToken de 1 h + refreshToken de 14 dias), sem cookie: o PWA (GitHub Pages) e a API (Azure)
+  ficam em domínios diferentes e o navegador bloqueia cookie entre sites. O PWA guarda os tokens no `localStorage`
+  e renova sozinho quando o token vence.
+- **Senha**: mínimo de 10 caracteres, sem regra de símbolo/maiúscula (recomendação do NIST). Bloqueio de 15 min
+  depois de 5 tentativas erradas. Mensagens de erro do Identity em português (`ErrosIdentityEmPortugues`).
+- **Convites** (tabela `Convites`): código `XXXX-XXXX-XXXX` (sem 0/O/1/I/L), uso único, vale 7 dias (padrão),
+  pode ser preso a um e-mail. No banco fica **só o hash SHA-256** do código. O cadastro reserva o convite com um
+  UPDATE único dentro de uma transação: se o cadastro falha (senha fraca, e-mail repetido), o convite continua valendo;
+  dois cadastros ao mesmo tempo não usam o mesmo convite.
+  Criar convite (não há tela de admin ainda): `dotnet run --project api/Folego.Api -- criar-convite [email] [dias]`.
+  Link de convite: `<endereço do app>/?convite=CODIGO` abre o cadastro com o código preenchido.
+- **Endpoints**: `POST /api/auth/registrar`, `POST /api/auth/entrar`, `POST /api/auth/renovar`, `GET /api/auth/eu`.
+- **Banco**: migração `Inicial` (tabelas do Identity + `Convites`). No PC, a API aplica as migrações sozinha ao
+  iniciar (só em Development). Em produção, a migração entra no deploy (etapa 8).
+- **Testes**: 23 passando. Cada classe de teste cria um banco `Folego_Testes_<guid>` no LocalDB e apaga no fim.
+  No GitHub Actions (etapa 6), apontar a variável `FOLEGO_TESTES_SQL` para um SQL Server em contêiner.
+- **PWA**: telas de entrar e de cadastro (com convite), tela inicial com "Olá, <nome>" e "Sair".
+- Conferido no navegador: senha curta recusada com mensagem, cadastro pelo link de convite, recarregar mantém a
+  sessão, sair, senha errada recusada, entrar de novo. Conta de teste apagada do banco local depois.
+- Falta o Pedro: testar o login no navegador com um convite gerado pelo comando acima.
 
 ## 9. Lançamento (checklist)
 - [ ] Varredura de segredos e dados reais no histórico antes de tornar o repositório público

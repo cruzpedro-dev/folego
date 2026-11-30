@@ -1,37 +1,72 @@
-import { useEffect, useState } from 'react'
-import { buscarStatus, type Status } from './api'
+import { useCallback, useEffect, useState } from 'react'
+import { buscarEu, buscarStatus, sair, temSessao, type Status, type Usuario } from './api'
+import { TelaAcesso } from './TelaAcesso'
 
-type Conexao =
-  | { estado: 'carregando' }
-  | { estado: 'ok'; status: Status }
-  | { estado: 'erro'; mensagem: string }
+type Estado = { tela: 'carregando' } | { tela: 'acesso' } | { tela: 'inicio'; usuario: Usuario }
 
 function App() {
-  const [conexao, setConexao] = useState<Conexao>({ estado: 'carregando' })
+  const [estado, setEstado] = useState<Estado>(() => (temSessao() ? { tela: 'carregando' } : { tela: 'acesso' }))
+
+  const carregarUsuario = useCallback(
+    () =>
+      buscarEu().then(
+        (usuario) => setEstado({ tela: 'inicio', usuario }),
+        () => setEstado({ tela: 'acesso' }),
+      ),
+    [],
+  )
+
+  // Abriu o app com sessão salva: confere o token e busca o nome.
+  useEffect(() => {
+    if (temSessao()) void carregarUsuario()
+  }, [carregarUsuario])
+
+  if (estado.tela === 'carregando') {
+    return (
+      <main className="inicio">
+        <p className="lema">Carregando…</p>
+      </main>
+    )
+  }
+
+  if (estado.tela === 'acesso') {
+    return <TelaAcesso aoEntrar={() => void carregarUsuario()} />
+  }
+
+  return (
+    <Inicio
+      usuario={estado.usuario}
+      aoSair={() => {
+        sair()
+        setEstado({ tela: 'acesso' })
+      }}
+    />
+  )
+}
+
+function Inicio({ usuario, aoSair }: { usuario: Usuario; aoSair: () => void }) {
+  const [status, setStatus] = useState<Status | null>(null)
 
   useEffect(() => {
     const controle = new AbortController()
     buscarStatus(controle.signal)
-      .then((status) => setConexao({ estado: 'ok', status }))
-      .catch((erro: unknown) => {
-        if (controle.signal.aborted) return
-        setConexao({ estado: 'erro', mensagem: erro instanceof Error ? erro.message : String(erro) })
-      })
+      .then(setStatus)
+      .catch(() => {})
     return () => controle.abort()
   }, [])
 
   return (
     <main className="inicio">
       <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="logo" width={96} height={96} />
-      <h1>Fôlego</h1>
-      <p className="lema">Nutrição, treino, hábitos e exames num lugar só.</p>
+      <h1>Olá, {usuario.nome.split(' ')[0]}!</h1>
+      <p className="lema">Sua conta está pronta. Os módulos chegam nas próximas fases.</p>
+      <p className="detalhe">{usuario.email}</p>
 
-      <p className={`conexao conexao--${conexao.estado}`} role="status">
-        {conexao.estado === 'carregando' && 'Conectando à API…'}
-        {conexao.estado === 'ok' && `API conectada · versão ${conexao.status.versao}`}
-        {conexao.estado === 'erro' && `API fora do ar (${conexao.mensagem})`}
-      </p>
+      <button type="button" className="botao botao--secundario" onClick={aoSair}>
+        Sair
+      </button>
 
+      {status && <p className="detalhe">Fôlego {status.versao}</p>}
       <p className="aviso">Não substitui médico, nutricionista nem educador físico.</p>
     </main>
   )

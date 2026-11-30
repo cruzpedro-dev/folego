@@ -46,7 +46,16 @@ npm install
 npm run dev
 ```
 
-**Testes**:
+**Criar um convite** (as contas só são criadas por convite):
+
+```powershell
+dotnet run --project api/Folego.Api -- criar-convite [email] [dias]
+```
+
+O código aparece uma vez só. Para entrar com ele, abra `http://localhost:5173/?convite=CODIGO` ou toque em
+"Tenho um convite" na tela de entrada.
+
+**Testes** (criam e apagam um banco próprio no LocalDB):
 
 ```powershell
 dotnet test
@@ -59,6 +68,10 @@ dotnet test
 | `/api/status` | Nome e versão do app |
 | `/health` | A API está de pé |
 | `/health/ready` | A API consegue falar com o banco |
+| `/api/auth/registrar` | Cria a conta (precisa de convite) |
+| `/api/auth/entrar` | Entra e devolve o token |
+| `/api/auth/renovar` | Troca o refresh token por um token novo |
+| `/api/auth/eu` | Dados de quem está logado |
 | `/openapi/v1.json` | Documentação da API (só no PC) |
 
 ## Privacidade
