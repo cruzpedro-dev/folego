@@ -1,5 +1,7 @@
 # Fôlego
 
+[![CI](https://github.com/cruzpedro-dev/folego/actions/workflows/ci.yml/badge.svg)](https://github.com/cruzpedro-dev/folego/actions/workflows/ci.yml)
+
 App de saúde que junta num lugar só o que hoje fica espalhado em vários apps: nutrição, treino, água,
 hábitos e exames, com um plano que se ajusta sozinho aos seus dados.
 

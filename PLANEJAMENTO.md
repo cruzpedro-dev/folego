@@ -7,10 +7,11 @@ Pasta pessoal (fora do OneDrive da FDC). **Nada da FDC aqui.**
 > Leia o `PLANEJAMENTO.md` desta pasta (app-saude). É o meu projeto principal: um app de
 > saúde completo (nutrição, treino, exames, hábitos, treinador com IA, corpo 3D e mapa 3D das academias de
 > Betim). Estamos na Fase 0, **no PC pessoal** (`C:\Users\Nunes\Desktop\all\folego`): etapas 1 (programas),
-> 2 (estrutura) e 3 (login por convite) feitas em 30/11/2026. A IA está decidida (seção 6.1: Groq grátis, só nos exames);
+> 2 (estrutura), 3 (login por convite), 5 e 6 (CI) feitas em 30/11/2026. A IA está decidida (seção 6.1: Groq grátis, só nos exames);
 > a hospedagem está decidida (seção 6.2: Container Apps + Azure SQL Basic; falta o Pedro ativar o Azure para
-> Estudantes); o nome é **Fôlego** (`folego` no código). Próximo passo: etapa 4 da Fase 0 (o Pedro faz `gh auth login`
-> e pede o Student Developer Pack), depois etapas 5 e 6 (enviar o código e CI no GitHub Actions).
+> Estudantes); o nome é **Fôlego** (`folego` no código). Próximo passo: conferir a primeira execução do CI depois do
+> `git push`; etapa 4 (o Pedro faz `gh auth login` e pede o Student Developer Pack) e etapa 7 (o Pedro ativa o
+> Azure para Estudantes e manda as regiões liberadas), que destravam a etapa 8 (deploy).
 > Siga o plano, me mostre o que vai fazer antes e atualize este arquivo a cada etapa.
 
 ## 1. A ideia em uma frase
@@ -244,8 +245,8 @@ Atenção: GitHub Pages em repositório **privado** exige GitHub Pro, que é gr�
 | 2 ✅ | Criou a estrutura em 30/11/2026 (detalhes abaixo da tabela) | — |
 | 3 ✅ | Login por convite feito em 30/11/2026 (detalhes abaixo da tabela) | Testar o login no navegador |
 | 4 | — | Entrar no GitHub pelo `gh auth login`; pedir o Student Developer Pack (para o GitHub Pro) |
-| 5 | Criar o repositório **privado** `folego` e enviar o código | — |
-| 6 | CI no GitHub Actions: compila e roda os testes a cada envio | — |
+| 5 ✅ | O repositório privado `folego` já existia (criado no PC da FDC); o código vai por `git push` | — |
+| 6 ✅ | CI escrito em 30/11/2026 (`.github/workflows/ci.yml`, detalhes abaixo). Conferir a primeira execução depois do push | Fazer o `git push` |
 | 7 | — | Ativar o Azure para Estudantes e mandar as regiões liberadas |
 | 8 | Criar o Azure SQL Basic e o Container Apps pelo `az`; deploy automático da API (imagem no ghcr.io) e do PWA (GitHub Pages) | Aprovar os comandos e conectar o `az login` |
 | 9 | Teste do deploy: abrir o link, criar a conta de teste e entrar | Abrir no celular e instalar o ícone |
@@ -287,6 +288,15 @@ Atenção: GitHub Pages em repositório **privado** exige GitHub Pro, que é gr�
 - Conferido no navegador: senha curta recusada com mensagem, cadastro pelo link de convite, recarregar mantém a
   sessão, sair, senha errada recusada, entrar de novo. Conta de teste apagada do banco local depois.
 - Falta o Pedro: testar o login no navegador com um convite gerado pelo comando acima.
+
+**Etapa 6 · CI no GitHub Actions (30/11/2026)**: `.github/workflows/ci.yml`, roda a cada push na `main`, em pull request
+e à mão (`workflow_dispatch`). Dois jobs em paralelo:
+- **API**: .NET pela versão do `global.json`, build em Release com aviso virando erro (`-warnaserror`) e os testes
+  contra um **SQL Server 2022 em contêiner** (`mcr.microsoft.com/mssql/server`, edição Developer, licença aceita
+  por `ACCEPT_EULA=Y`; senha descartável gerada por execução). Os testes recebem o servidor pela `FOLEGO_TESTES_SQL`.
+- **PWA**: Node 24, `npm ci`, lint e build.
+Os mesmos comandos passaram no PC (build Release sem avisos, 23 de 23 testes). Minutos do Actions: repositório
+privado tem cota grátis mensal (2.000 min no plano Free, 3.000 no Pro).
 
 ## 9. Lançamento (checklist)
 - [ ] Varredura de segredos e dados reais no histórico antes de tornar o repositório público
