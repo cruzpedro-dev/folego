@@ -206,8 +206,8 @@ gravadas antes, sem custo e sem risco de alguém gastar o crédito.
 Total estimado: **~4 a 5 meses**, no ritmo de estágio + faculdade. Com IA ajudando, pode ser menos.
 
 ### Fase 0 · plano detalhado (27/11/2026, aguardando o ok do Pedro)
-**Repositório**: Git local criado em 27/11/2026 (commit "Primeira versão"); vai para o GitHub **privado**
-`cruzpedro-dev/folego` assim que o Pedro criar o repositório vazio. No PC pessoal: `git clone` dele.
+**Repositório**: GitHub **privado** `cruzpedro-dev/folego` (enviado em 30/11/2026). No PC pessoal:
+`git clone https://github.com/cruzpedro-dev/folego.git`. Commits só no nome do Pedro (sem o Claude).
 Skill e agente de sites 3D: repositório público `cruzpedro-dev/sites-imersivos-3d` (README com a instalação).
 
 **Onde desenvolver: no PC pessoal** (decisão de 27/11/2026). No PC da FDC a instalação do .NET pediu
