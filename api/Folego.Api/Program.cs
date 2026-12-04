@@ -49,6 +49,7 @@ builder.Services.AddScoped<ServicoConvites>();
 builder.Services.AddScoped<ServicoTreino>();
 builder.Services.AddScoped<ServicoPlano>();
 builder.Services.AddScoped<ServicoMetricas>();
+builder.Services.AddScoped<ServicoProgresso>();
 
 // Enums em texto no JSON ("Emagrecer" em vez de 0).
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -108,6 +109,7 @@ app.MapReceitas();
 app.MapCalendario();
 app.MapEconomia();
 app.MapEngajamento();
+app.MapCasal();
 
 app.Run();
 

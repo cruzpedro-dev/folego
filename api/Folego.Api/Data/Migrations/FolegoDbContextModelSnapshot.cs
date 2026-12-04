@@ -191,6 +191,139 @@ namespace Folego.Api.Data.Migrations
                     b.ToTable("GastosSuplementos");
                 });
 
+            modelBuilder.Entity("Folego.Api.Engajamento.ConquistaUsuario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset>("ConquistadaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Codigo")
+                        .IsUnique();
+
+                    b.ToTable("Conquistas");
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.ConviteParceria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateTimeOffset>("ExpiraEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("ConvitesParceria");
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.Desafio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Alvo")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CriadoPorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateOnly>("Fim")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("Inicio")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Modo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("ParceriaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParceriaId");
+
+                    b.ToTable("Desafios");
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.Parceria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CriadaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UsuarioAId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UsuarioBId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioAId")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioBId")
+                        .IsUnique();
+
+                    b.ToTable("Parcerias");
+                });
+
             modelBuilder.Entity("Folego.Api.Habitos.RegistroDiario", b =>
                 {
                     b.Property<int>("Id")
@@ -809,6 +942,58 @@ namespace Folego.Api.Data.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("Folego.Api.Engajamento.ConquistaUsuario", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.ConviteParceria", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.Desafio", b =>
+                {
+                    b.HasOne("Folego.Api.Engajamento.Parceria", "Parceria")
+                        .WithMany("Desafios")
+                        .HasForeignKey("ParceriaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Parceria");
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.Parceria", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "UsuarioA")
+                        .WithMany()
+                        .HasForeignKey("UsuarioAId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Folego.Api.Data.Usuario", "UsuarioB")
+                        .WithMany()
+                        .HasForeignKey("UsuarioBId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("UsuarioA");
+
+                    b.Navigation("UsuarioB");
+                });
+
             modelBuilder.Entity("Folego.Api.Habitos.RegistroDiario", b =>
                 {
                     b.HasOne("Folego.Api.Data.Usuario", "Usuario")
@@ -996,6 +1181,11 @@ namespace Folego.Api.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Folego.Api.Engajamento.Parceria", b =>
+                {
+                    b.Navigation("Desafios");
                 });
 
             modelBuilder.Entity("Folego.Api.Nutricao.RefeicaoFavorita", b =>

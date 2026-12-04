@@ -1,4 +1,5 @@
 using Folego.Api.Economia;
+using Folego.Api.Engajamento;
 using Folego.Api.Habitos;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
@@ -40,6 +41,14 @@ public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : Identi
     public DbSet<ConfiguracaoEconomia> ConfiguracoesEconomia => Set<ConfiguracaoEconomia>();
 
     public DbSet<GastoSuplemento> GastosSuplementos => Set<GastoSuplemento>();
+
+    public DbSet<ConquistaUsuario> Conquistas => Set<ConquistaUsuario>();
+
+    public DbSet<Parceria> Parcerias => Set<Parceria>();
+
+    public DbSet<ConviteParceria> ConvitesParceria => Set<ConviteParceria>();
+
+    public DbSet<Desafio> Desafios => Set<Desafio>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -174,6 +183,40 @@ public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : Identi
             config.Property(c => c.MensalidadeAcademia).HasPrecision(10, 2);
             config.Property(c => c.PrecoDelivery).HasPrecision(10, 2);
             config.Property(c => c.CustoRefeicaoCasa).HasPrecision(10, 2);
+        });
+
+        // --- Gamificação e modo casal ---
+
+        builder.Entity<ConquistaUsuario>(c =>
+        {
+            c.HasIndex(x => new { x.UsuarioId, x.Codigo }).IsUnique();
+            c.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            c.Property(x => x.Codigo).HasMaxLength(40);
+        });
+
+        builder.Entity<Parceria>(p =>
+        {
+            // Duas ligações com a mesma tabela de usuários: o SQL Server não aceita cascata nas duas.
+            // Apagar a conta remove a dupla antes (ver ContaEndpoints).
+            p.HasOne(x => x.UsuarioA).WithMany().HasForeignKey(x => x.UsuarioAId).OnDelete(DeleteBehavior.NoAction);
+            p.HasOne(x => x.UsuarioB).WithMany().HasForeignKey(x => x.UsuarioBId).OnDelete(DeleteBehavior.NoAction);
+            p.HasIndex(x => x.UsuarioAId).IsUnique();
+            p.HasIndex(x => x.UsuarioBId).IsUnique();
+            p.HasMany(x => x.Desafios).WithOne(d => d.Parceria).HasForeignKey(d => d.ParceriaId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ConviteParceria>(c =>
+        {
+            c.HasIndex(x => x.Codigo).IsUnique();
+            c.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            c.Property(x => x.Codigo).HasMaxLength(12);
+        });
+
+        builder.Entity<Desafio>(d =>
+        {
+            d.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            d.Property(x => x.Modo).HasConversion<string>().HasMaxLength(20);
+            d.Property(x => x.CriadoPorId).HasMaxLength(450);
         });
 
         builder.Entity<GastoSuplemento>(gasto =>
