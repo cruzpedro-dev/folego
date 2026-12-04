@@ -27,6 +27,13 @@ public static class ContaEndpoints
         ApagarContaRequest req, ClaimsPrincipal principal, UserManager<Usuario> usuarios, FolegoDbContext db, CancellationToken ct)
     {
         var usuario = await usuarios.GetUserAsync(principal);
+        if (Demo.GeradorDemo.EhDemo(usuario))
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["conta"] = ["A conta de demonstração não pode ser apagada."],
+            });
+        }
         if (usuario is null || !await usuarios.CheckPasswordAsync(usuario, req.Senha ?? ""))
         {
             return TypedResults.ValidationProblem(new Dictionary<string, string[]>

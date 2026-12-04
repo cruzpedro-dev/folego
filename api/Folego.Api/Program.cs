@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Folego.Api.Auth;
 using Folego.Api.Comum;
 using Folego.Api.Data;
+using Folego.Api.Demo;
 using Folego.Api.Economia;
 using Folego.Api.Engajamento;
 using Folego.Api.Exames;
@@ -104,6 +105,13 @@ if (args is [ComandoCriarConvite.Nome, .. var argumentos])
     return;
 }
 
+// dotnet run --project api/Folego.Api -- criar-demo
+if (args is [DemoEndpoints.NomeComando, ..])
+{
+    Environment.ExitCode = await DemoEndpoints.ExecutarComandoAsync(app.Services);
+    return;
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -135,6 +143,7 @@ app.MapEngajamento();
 app.MapCasal();
 app.MapExames();
 app.MapConta();
+app.MapDemo();
 
 app.Run();
 

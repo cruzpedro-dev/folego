@@ -135,6 +135,8 @@ public static class CasalEndpoints
         CancellationToken ct)
     {
         var usuarioId = usuarios.GetUserId(principal)!;
+        if (Demo.GeradorDemo.EhDemo(await usuarios.GetUserAsync(principal)))
+            return Conflito("A conta de demonstração não forma dupla.");
         if (await ParceriaAsync(db, usuarioId, ct) is not null)
             return Conflito("Você já está numa dupla. Desfaça a dupla atual antes de convidar outra pessoa.");
 
@@ -156,6 +158,8 @@ public static class CasalEndpoints
         ServicoMetricas metricas, TimeProvider relogio, CancellationToken ct)
     {
         var usuarioId = usuarios.GetUserId(principal)!;
+        if (Demo.GeradorDemo.EhDemo(await usuarios.GetUserAsync(principal)))
+            return Conflito("A conta de demonstração não forma dupla.");
         var codigo = new string((req.Codigo ?? "").Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
 
         var convite = await db.ConvitesParceria.FirstOrDefaultAsync(c => c.Codigo == codigo && c.ExpiraEm > relogio.GetUtcNow(), ct);
