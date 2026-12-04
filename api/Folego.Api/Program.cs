@@ -8,6 +8,7 @@ using Folego.Api.Economia;
 using Folego.Api.Engajamento;
 using Folego.Api.Exames;
 using Folego.Api.Habitos;
+using Folego.Api.Notificacoes;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
 using Folego.Api.Treinos;
@@ -55,6 +56,13 @@ builder.Services.AddScoped<ServicoPlano>();
 builder.Services.AddScoped<ServicoMetricas>();
 builder.Services.AddScoped<ServicoProgresso>();
 
+// Notificações Web Push. Sem as chaves (WebPush:ChavePublica/ChavePrivada), ficam desligadas.
+builder.Services.AddSingleton<ConfiguracaoPush>();
+builder.Services.AddHttpClient<ServicoPush>(http => http.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddScoped<ServicoLembretes>();
+if (builder.Configuration.GetValue("Lembretes:RodarNaApi", false))
+    builder.Services.AddHostedService<LembretesEmSegundoPlano>();
+
 // Enums em texto no JSON ("Emagrecer" em vez de 0).
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -89,6 +97,13 @@ var origensPermitidas = builder.Configuration.GetSection("Cors:Origens").Get<str
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(origensPermitidas).AllowAnyHeader().AllowAnyMethod()));
 
+// dotnet run --project api/Folego.Api -- gerar-chaves-push (não precisa de banco)
+if (args is [NotificacoesEndpoints.ComandoGerarChaves, ..])
+{
+    Environment.ExitCode = NotificacoesEndpoints.GerarChaves();
+    return;
+}
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -102,6 +117,13 @@ if (app.Environment.IsDevelopment())
 if (args is [ComandoCriarConvite.Nome, .. var argumentos])
 {
     Environment.ExitCode = await ComandoCriarConvite.ExecutarAsync(app.Services, argumentos);
+    return;
+}
+
+// dotnet Folego.Api.dll processar-lembretes (job com horário no Azure: roda uma vez e sai)
+if (args is [NotificacoesEndpoints.ComandoProcessar, ..])
+{
+    Environment.ExitCode = await NotificacoesEndpoints.ProcessarAsync(app.Services);
     return;
 }
 
@@ -142,6 +164,7 @@ app.MapEconomia();
 app.MapEngajamento();
 app.MapCasal();
 app.MapExames();
+app.MapNotificacoes();
 app.MapConta();
 app.MapDemo();
 

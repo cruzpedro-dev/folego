@@ -124,6 +124,22 @@ public static class ContaEndpoints
                 .ToListAsync(ct),
             Conquistas = await db.Conquistas.AsNoTracking().Where(c => c.UsuarioId == id)
                 .Select(c => new { c.Codigo, c.ConquistadaEm }).ToListAsync(ct),
+            Notificacoes = new
+            {
+                Preferencias = await db.PreferenciasLembretes.AsNoTracking().Where(p => p.UsuarioId == id)
+                    .Select(p => new
+                    {
+                        p.Agua, p.AguaInicio, p.AguaFim, p.AguaIntervaloHoras, p.Treino, p.TreinoHorario,
+                        p.Checkin, p.CheckinDia, p.CheckinHorario,
+                    })
+                    .FirstOrDefaultAsync(ct),
+                // Do aparelho, só o serviço e as datas: o endereço e as chaves não servem fora do Fôlego.
+                Aparelhos = (await db.InscricoesPush.AsNoTracking().Where(i => i.UsuarioId == id)
+                        .Select(i => new { i.Endpoint, i.CriadaEm, i.UltimoEnvioEm }).ToListAsync(ct))
+                    .Select(i => new { Servico = new Uri(i.Endpoint).Host, i.CriadaEm, i.UltimoEnvioEm }),
+                LembretesEnviados = await db.LembretesEnviados.AsNoTracking().Where(l => l.UsuarioId == id)
+                    .OrderBy(l => l.EnviadoEm).Select(l => new { l.Tipo, l.Data, l.EnviadoEm }).ToListAsync(ct),
+            },
             Dupla = parceria is null
                 ? null
                 : new

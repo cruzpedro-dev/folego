@@ -2,6 +2,7 @@ using Folego.Api.Economia;
 using Folego.Api.Engajamento;
 using Folego.Api.Exames;
 using Folego.Api.Habitos;
+using Folego.Api.Notificacoes;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
 using Folego.Api.Treinos;
@@ -54,6 +55,12 @@ public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : Identi
     public DbSet<Exame> Exames => Set<Exame>();
 
     public DbSet<ResultadoExame> ResultadosExames => Set<ResultadoExame>();
+
+    public DbSet<InscricaoPush> InscricoesPush => Set<InscricaoPush>();
+
+    public DbSet<PreferenciasLembretes> PreferenciasLembretes => Set<PreferenciasLembretes>();
+
+    public DbSet<LembreteEnviado> LembretesEnviados => Set<LembreteEnviado>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -250,6 +257,30 @@ public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : Identi
             gasto.HasOne(g => g.Usuario).WithMany().HasForeignKey(g => g.UsuarioId).OnDelete(DeleteBehavior.Cascade);
             gasto.Property(g => g.Descricao).HasMaxLength(80);
             gasto.Property(g => g.Valor).HasPrecision(10, 2);
+        });
+
+        builder.Entity<InscricaoPush>(i =>
+        {
+            i.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            i.Property(x => x.Endpoint).HasMaxLength(800);
+            i.HasIndex(x => x.Endpoint).IsUnique();
+            i.Property(x => x.P256dh).HasMaxLength(100);
+            i.Property(x => x.Auth).HasMaxLength(50);
+        });
+
+        builder.Entity<PreferenciasLembretes>(p =>
+        {
+            p.HasKey(x => x.UsuarioId);
+            p.HasOne(x => x.Usuario).WithOne().HasForeignKey<PreferenciasLembretes>(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            p.Property(x => x.CheckinDia).HasConversion<string>().HasMaxLength(10);
+        });
+
+        builder.Entity<LembreteEnviado>(l =>
+        {
+            l.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            l.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(10);
+            l.HasIndex(x => new { x.UsuarioId, x.Tipo, x.Data, x.Janela }).IsUnique();
+            l.HasIndex(x => x.Data);
         });
     }
 }

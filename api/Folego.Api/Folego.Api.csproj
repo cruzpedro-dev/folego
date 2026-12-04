@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Folego.Api</RootNamespace>
+    <!-- Segredos do PC (chaves do push) ficam fora do repositório: dotnet user-secrets. -->
+    <UserSecretsId>folego-api</UserSecretsId>
   </PropertyGroup>
 
   <!-- Tabela TACO embutida na DLL (não vai como arquivo solto no publish). -->

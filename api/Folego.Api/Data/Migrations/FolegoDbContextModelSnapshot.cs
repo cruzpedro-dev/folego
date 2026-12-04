@@ -433,6 +433,130 @@ namespace Folego.Api.Data.Migrations
                     b.ToTable("RegistrosDiarios");
                 });
 
+            modelBuilder.Entity("Folego.Api.Notificacoes.InscricaoPush", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTimeOffset>("CriadaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("nvarchar(800)");
+
+                    b.Property<int>("FalhasSeguidas")
+                        .HasColumnType("int");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("UltimoEnvioEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("InscricoesPush");
+                });
+
+            modelBuilder.Entity("Folego.Api.Notificacoes.LembreteEnviado", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("EnviadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Janela")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data");
+
+                    b.HasIndex("UsuarioId", "Tipo", "Data", "Janela")
+                        .IsUnique();
+
+                    b.ToTable("LembretesEnviados");
+                });
+
+            modelBuilder.Entity("Folego.Api.Notificacoes.PreferenciasLembretes", b =>
+                {
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("Agua")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly>("AguaFim")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("AguaInicio")
+                        .HasColumnType("time");
+
+                    b.Property<int>("AguaIntervaloHoras")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("AtualizadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("Checkin")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CheckinDia")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<TimeOnly>("CheckinHorario")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("Treino")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly>("TreinoHorario")
+                        .HasColumnType("time");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("PreferenciasLembretes");
+                });
+
             modelBuilder.Entity("Folego.Api.Nutricao.ItemFavorita", b =>
                 {
                     b.Property<int>("Id")
@@ -1094,6 +1218,39 @@ namespace Folego.Api.Data.Migrations
                     b.HasOne("Folego.Api.Data.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Notificacoes.InscricaoPush", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Notificacoes.LembreteEnviado", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Notificacoes.PreferenciasLembretes", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithOne()
+                        .HasForeignKey("Folego.Api.Notificacoes.PreferenciasLembretes", "UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
