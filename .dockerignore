@@ -1,0 +1,16 @@
+# Só a API vai para a imagem: o resto fica de fora (e nada de segredo local).
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.github/
+.claude/
+.vs/
+.vscode/
+web/
+tests/
+ferramentas/
+infra/
+**/*.md
+**/appsettings.Development.json
+**/*.user

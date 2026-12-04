@@ -12,6 +12,7 @@ using Folego.Api.Notificacoes;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
 using Folego.Api.Treinos;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,11 @@ builder.Services.AddDbContext<FolegoDbContext>((servicos, options) =>
         ?? throw new InvalidOperationException("Falta a connection string 'Folego'.");
     options.UseSqlServer(connectionString);
 });
+
+// Chaves dos tokens no banco: o contêiner é recriado a cada deploy e desliga sem uso.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Folego")
+    .PersistKeysToDbContext<FolegoDbContext>();
 
 // Contas: ASP.NET Identity com token Bearer (sem cookie).
 builder.Services.AddAuthentication(IdentityConstants.BearerScheme)
@@ -106,9 +112,16 @@ if (args is [NotificacoesEndpoints.ComandoGerarChaves, ..])
 
 var app = builder.Build();
 
+// dotnet Folego.Api.dll migrar: o deploy roda isto (job no Azure) antes de trocar a versão da API.
+if (args is [ComandoMigrar.Nome, ..])
+{
+    Environment.ExitCode = await ComandoMigrar.ExecutarAsync(app.Services);
+    return;
+}
+
 if (app.Environment.IsDevelopment())
 {
-    // No PC, o banco local acompanha o código sozinho. Em produção, a migração entra no deploy (etapa 8).
+    // No PC, o banco local acompanha o código sozinho. Em produção, quem migra é o deploy (comando migrar).
     using var escopo = app.Services.CreateScope();
     await escopo.ServiceProvider.GetRequiredService<FolegoDbContext>().Database.MigrateAsync();
 }

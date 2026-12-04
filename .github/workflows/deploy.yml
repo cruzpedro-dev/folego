@@ -1,0 +1,183 @@
+# Publica o Fôlego depois que o CI passa na main: imagem da API no ghcr.io, migração do banco (job "migrar"),
+# versão nova da API e dos lembretes no Azure Container Apps, e o PWA no GitHub Pages.
+# Fica desligado até a variável do repositório DEPLOY_HABILITADO = true (passo a passo em infra/README.md).
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      so_imagem:
+        description: Só publicar a imagem no ghcr.io (primeira vez, antes de criar a infraestrutura)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Um deploy por vez, sem cancelar o que já começou (uma migração pela metade é pior que esperar).
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  PREFIXO: ${{ vars.AZURE_PREFIXO || 'folego' }}
+  GRUPO: ${{ vars.AZURE_GRUPO_RECURSOS }}
+
+jobs:
+  imagem:
+    name: Imagem da API
+    if: >-
+      vars.DEPLOY_HABILITADO == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      imagem: ${{ steps.nome.outputs.imagem }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # No workflow_run, publica exatamente o commit que o CI aprovou.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Nome da imagem
+        id: nome
+        run: |
+          dono=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "base=ghcr.io/$dono/folego-api" >> "$GITHUB_OUTPUT"
+          echo "imagem=ghcr.io/$dono/folego-api:$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: api/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.nome.outputs.imagem }}
+            ${{ steps.nome.outputs.base }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  api:
+    name: API no Azure
+    needs: imagem
+    if: ${{ !inputs.so_imagem }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: producao
+    permissions:
+      contents: read
+      id-token: write # login no Azure por OIDC, sem senha guardada no GitHub
+    env:
+      IMAGEM: ${{ needs.imagem.outputs.imagem }}
+
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Migrar o banco (job "migrar")
+        run: |
+          set -euo pipefail
+          job="$PREFIXO-migrar"
+          az containerapp job update --name "$job" --resource-group "$GRUPO" --image "$IMAGEM" --output none
+          execucao=$(az containerapp job start --name "$job" --resource-group "$GRUPO" --query name --output tsv)
+          echo "Execução: $execucao"
+          for _ in $(seq 1 60); do
+            status=$(az containerapp job execution show --name "$job" --resource-group "$GRUPO" \
+              --job-execution-name "$execucao" --query properties.status --output tsv)
+            echo "Status: $status"
+            case "$status" in
+              Succeeded) exit 0 ;;
+              Failed|Stopped|Degraded) echo "::error::A migração falhou. A API continua na versão anterior."; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::A migração passou de 10 minutos."
+          exit 1
+
+      - name: Publicar a API
+        run: |
+          az containerapp update --name "$PREFIXO-api" --resource-group "$GRUPO" --image "$IMAGEM" --output none
+
+      - name: Atualizar o job dos lembretes
+        run: |
+          az containerapp job update --name "$PREFIXO-lembretes" --resource-group "$GRUPO" --image "$IMAGEM" --output none
+
+      - name: Conferir se a API responde
+        run: |
+          set -euo pipefail
+          url="https://$(az containerapp show --name "$PREFIXO-api" --resource-group "$GRUPO" \
+            --query properties.configuration.ingress.fqdn --output tsv)"
+          # A API pode estar desligada (zero réplicas): o primeiro pedido acorda e demora alguns segundos.
+          for _ in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 20 "$url/health/ready"; then
+              echo
+              curl --fail --silent "$url/api/status"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::A API não ficou pronta em $url"
+          exit 1
+
+  web:
+    name: PWA no GitHub Pages
+    needs: api
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+      - id: publicar
+        uses: actions/deploy-pages@v4

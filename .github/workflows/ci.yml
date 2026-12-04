@@ -84,3 +84,83 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  imagem:
+    name: Imagem Docker da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      SENHA_SQL: Ci-${{ github.run_id }}-Imagem!
+
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Ci-${{ github.run_id }}-Imagem!
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Montar a imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: api/Dockerfile
+          load: true
+          tags: folego-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # A imagem roda como em produção (Linux, ambiente Production, sem SDK) contra um SQL Server de verdade.
+      - name: Testar a imagem
+        run: |
+          set -euo pipefail
+          conexao="Server=localhost,1433;Database=Folego;User ID=sa;Password=$SENHA_SQL;TrustServerCertificate=True"
+          rodar() { docker run --rm --network host -e "ConnectionStrings__Folego=$conexao" "$@"; }
+
+          echo "::group::migrar (banco vazio e de novo, sem nada pendente)"
+          rodar folego-api:ci migrar
+          rodar folego-api:ci migrar | tee migrar.txt
+          grep -q "nenhuma migração pendente" migrar.txt
+          echo "::endgroup::"
+
+          echo "::group::chaves do push (criptografia do OpenSSL no Linux)"
+          chaves=$(docker run --rm folego-api:ci gerar-chaves-push)
+          publica=$(echo "$chaves" | grep "user-secrets.*ChavePublica" | awk '{print $NF}')
+          privada=$(echo "$chaves" | grep "user-secrets.*ChavePrivada" | awk '{print $NF}')
+          test ${#publica} -eq 87 && test ${#privada} -eq 43
+          echo "::endgroup::"
+
+          echo "::group::API"
+          docker run -d --name api --network host -e "ConnectionStrings__Folego=$conexao" \
+            -e "WebPush__ChavePublica=$publica" -e "WebPush__ChavePrivada=$privada" folego-api:ci
+          for _ in $(seq 1 30); do
+            curl --fail --silent http://localhost:8080/health/ready && break
+            sleep 2
+          done
+          curl --fail --silent --show-error http://localhost:8080/health/ready
+          echo
+          curl --fail --silent --show-error http://localhost:8080/api/status
+          echo
+          echo "::endgroup::"
+
+          echo "::group::lembretes (fuso de Brasília dentro do contêiner)"
+          rodar -e "WebPush__ChavePublica=$publica" -e "WebPush__ChavePrivada=$privada" folego-api:ci processar-lembretes
+          echo "::endgroup::"
+
+      - name: Logs da API
+        if: always()
+        run: docker logs api || true

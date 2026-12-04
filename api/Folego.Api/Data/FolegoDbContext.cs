@@ -6,14 +6,21 @@ using Folego.Api.Notificacoes;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
 using Folego.Api.Treinos;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Folego.Api.Data;
 
 /// <summary>Banco de dados do Fôlego: tabelas do ASP.NET Identity (contas) + tabelas do app.</summary>
-public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : IdentityDbContext<Usuario>(options)
+public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : IdentityDbContext<Usuario>(options), IDataProtectionKeyContext
 {
+    /// <summary>
+    /// Chaves que assinam os tokens de login. Ficam no banco porque o contêiner é recriado (e desliga sem uso):
+    /// no disco dele, cada reinício deslogaria todo mundo.
+    /// </summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<Convite> Convites => Set<Convite>();
 
     public DbSet<Perfil> Perfis => Set<Perfil>();
