@@ -3,6 +3,7 @@ using Folego.Api.Auth;
 using Folego.Api.Comum;
 using Folego.Api.Data;
 using Folego.Api.Economia;
+using Folego.Api.Engajamento;
 using Folego.Api.Habitos;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
@@ -47,6 +48,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ServicoConvites>();
 builder.Services.AddScoped<ServicoTreino>();
 builder.Services.AddScoped<ServicoPlano>();
+builder.Services.AddScoped<ServicoMetricas>();
 
 // Enums em texto no JSON ("Emagrecer" em vez de 0).
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -102,8 +104,10 @@ app.MapCheckins();
 app.MapTreino();
 app.MapHabitos();
 app.MapNutricao();
+app.MapReceitas();
 app.MapCalendario();
 app.MapEconomia();
+app.MapEngajamento();
 
 app.Run();
 
