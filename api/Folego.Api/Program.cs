@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Folego.Api.Auth;
 using Folego.Api.Comum;
 using Folego.Api.Data;
@@ -9,6 +10,7 @@ using Folego.Api.Habitos;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
 using Folego.Api.Treinos;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -63,6 +65,24 @@ builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<FolegoDbContext>("banco", tags: ["ready"]);
 
+// Limite de tentativas em entrar/cadastrar/renovar, por IP (além do bloqueio de 5 senhas erradas do Identity).
+var tentativasPorMinuto = builder.Configuration.GetValue("Seguranca:TentativasAuthPorMinuto", 10);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AuthEndpoints.PoliticaLimite, contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.Connection.RemoteIpAddress?.ToString() ?? "sem-ip",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = tentativasPorMinuto, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
+// Em produção a API fica atrás do proxy do Azure Container Apps: o IP real vem no X-Forwarded-For.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // O PWA roda em outro endereço (Vite no PC, GitHub Pages em produção).
 var origensPermitidas = builder.Configuration.GetSection("Cors:Origens").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -89,8 +109,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -112,6 +134,7 @@ app.MapEconomia();
 app.MapEngajamento();
 app.MapCasal();
 app.MapExames();
+app.MapConta();
 
 app.Run();
 

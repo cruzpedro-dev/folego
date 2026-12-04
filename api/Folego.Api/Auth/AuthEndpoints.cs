@@ -22,13 +22,16 @@ public record UsuarioResposta(string Id, string Nome, string Email);
 /// </summary>
 public static class AuthEndpoints
 {
+    /// <summary>Política de limite de tentativas (configurada no Program).</summary>
+    public const string PoliticaLimite = "auth";
+
     public static RouteGroupBuilder MapAuth(this IEndpointRouteBuilder app)
     {
         var grupo = app.MapGroup("/api/auth").WithTags("Auth");
 
-        grupo.MapPost("/registrar", RegistrarAsync);
-        grupo.MapPost("/entrar", EntrarAsync);
-        grupo.MapPost("/renovar", RenovarAsync);
+        grupo.MapPost("/registrar", RegistrarAsync).RequireRateLimiting(PoliticaLimite);
+        grupo.MapPost("/entrar", EntrarAsync).RequireRateLimiting(PoliticaLimite);
+        grupo.MapPost("/renovar", RenovarAsync).RequireRateLimiting(PoliticaLimite);
         grupo.MapGet("/eu", EuAsync).RequireAuthorization();
 
         return grupo;

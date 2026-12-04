@@ -26,10 +26,14 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
         InitialCatalog = $"Folego_Testes_{Guid.NewGuid():N}",
     }.ConnectionString;
 
+    protected virtual int TentativasAuthPorMinuto => 100_000;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Folego", _connectionString);
+        // Os testes criam muitas contas seguidas; o limite real (10 por minuto) tem um teste próprio.
+        builder.UseSetting("Seguranca:TentativasAuthPorMinuto", TentativasAuthPorMinuto.ToString());
     }
 
     public async Task InitializeAsync()
