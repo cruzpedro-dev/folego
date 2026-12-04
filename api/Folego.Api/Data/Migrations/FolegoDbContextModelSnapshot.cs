@@ -135,6 +135,515 @@ namespace Folego.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Folego.Api.Economia.ConfiguracaoEconomia", b =>
+                {
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset>("AtualizadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal?>("CustoRefeicaoCasa")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("MensalidadeAcademia")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("PrecoDelivery")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("ConfiguracoesEconomia");
+                });
+
+            modelBuilder.Entity("Folego.Api.Economia.GastoSuplemento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data");
+
+                    b.ToTable("GastosSuplementos");
+                });
+
+            modelBuilder.Entity("Folego.Api.Habitos.RegistroDiario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AguaMl")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("AtualizadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("Passos")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("SonoHoras")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data")
+                        .IsUnique();
+
+                    b.ToTable("RegistrosDiarios");
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.ItemFavorita", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlimentoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Gramas")
+                        .HasPrecision(6, 1)
+                        .HasColumnType("decimal(6,1)");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RefeicaoFavoritaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RefeicaoFavoritaId");
+
+                    b.ToTable("ItensFavorita");
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.RefeicaoFavorita", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CriadaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("RefeicoesFavoritas");
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.RegistroAlimento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlimentoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Gramas")
+                        .HasPrecision(6, 1)
+                        .HasColumnType("decimal(6,1)");
+
+                    b.Property<string>("Refeicao")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("RegistradoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data");
+
+                    b.ToTable("RegistrosAlimentos");
+                });
+
+            modelBuilder.Entity("Folego.Api.Perfis.AjustePlano", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AjusteTotalKcal")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DeltaKcal")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data");
+
+                    b.ToTable("AjustesPlano");
+                });
+
+            modelBuilder.Entity("Folego.Api.Perfis.CheckinSemanal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("CinturaCm")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("PesoKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data")
+                        .IsUnique();
+
+                    b.ToTable("Checkins");
+                });
+
+            modelBuilder.Entity("Folego.Api.Perfis.Perfil", b =>
+                {
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("AjusteKcal")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Alergias")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("AlturaCm")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("AtualizadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("CondicaoSaudeDieta")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly>("DataNascimento")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DiasAcademiaPorSemana")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GestanteOuAmamentando")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HistoricoTranstornoAlimentar")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NivelAtividade")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Objetivo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("PesoKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal?>("PesoMetaKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<bool>("SemGluten")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SemLactose")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Sexo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("Vegano")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Vegetariano")
+                        .HasColumnType("bit");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("Perfis");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.FichaTreino", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Letra")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlanoTreinoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanoTreinoId");
+
+                    b.ToTable("FichasTreino");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.ItemFicha", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DescansoSeg")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExercicioSlug")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("FichaTreinoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RepsMax")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RepsMin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Series")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FichaTreinoId");
+
+                    b.ToTable("ItensFicha");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.PlanoTreino", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("DiasPorSemana")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("PlanosTreino");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.SerieRegistrada", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("CargaKg")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("ExercicioSlug")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("RegistradaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Repeticoes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SessaoTreinoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessaoTreinoId", "ExercicioSlug");
+
+                    b.ToTable("SeriesRegistradas");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.SessaoTreino", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("FichaTreinoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FinalizadaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("IniciadaEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LetraFicha")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("NomeFicha")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FichaTreinoId");
+
+                    b.HasIndex("UsuarioId", "IniciadaEm");
+
+                    b.ToTable("SessoesTreino");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -278,6 +787,166 @@ namespace Folego.Api.Data.Migrations
                     b.Navigation("UsadoPor");
                 });
 
+            modelBuilder.Entity("Folego.Api.Economia.ConfiguracaoEconomia", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithOne()
+                        .HasForeignKey("Folego.Api.Economia.ConfiguracaoEconomia", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Economia.GastoSuplemento", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Habitos.RegistroDiario", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.ItemFavorita", b =>
+                {
+                    b.HasOne("Folego.Api.Nutricao.RefeicaoFavorita", "RefeicaoFavorita")
+                        .WithMany("Itens")
+                        .HasForeignKey("RefeicaoFavoritaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RefeicaoFavorita");
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.RefeicaoFavorita", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.RegistroAlimento", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Perfis.AjustePlano", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Perfis.CheckinSemanal", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Perfis.Perfil", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithOne()
+                        .HasForeignKey("Folego.Api.Perfis.Perfil", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.FichaTreino", b =>
+                {
+                    b.HasOne("Folego.Api.Treinos.PlanoTreino", "PlanoTreino")
+                        .WithMany("Fichas")
+                        .HasForeignKey("PlanoTreinoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PlanoTreino");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.ItemFicha", b =>
+                {
+                    b.HasOne("Folego.Api.Treinos.FichaTreino", "FichaTreino")
+                        .WithMany("Itens")
+                        .HasForeignKey("FichaTreinoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FichaTreino");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.PlanoTreino", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.SerieRegistrada", b =>
+                {
+                    b.HasOne("Folego.Api.Treinos.SessaoTreino", "SessaoTreino")
+                        .WithMany("Series")
+                        .HasForeignKey("SessaoTreinoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SessaoTreino");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.SessaoTreino", b =>
+                {
+                    b.HasOne("Folego.Api.Treinos.FichaTreino", "FichaTreino")
+                        .WithMany()
+                        .HasForeignKey("FichaTreinoId");
+
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FichaTreino");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -327,6 +996,26 @@ namespace Folego.Api.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Folego.Api.Nutricao.RefeicaoFavorita", b =>
+                {
+                    b.Navigation("Itens");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.FichaTreino", b =>
+                {
+                    b.Navigation("Itens");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.PlanoTreino", b =>
+                {
+                    b.Navigation("Fichas");
+                });
+
+            modelBuilder.Entity("Folego.Api.Treinos.SessaoTreino", b =>
+                {
+                    b.Navigation("Series");
                 });
 #pragma warning restore 612, 618
         }

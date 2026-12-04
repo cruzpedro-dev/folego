@@ -7,6 +7,12 @@
     <RootNamespace>Folego.Api</RootNamespace>
   </PropertyGroup>
 
+  <!-- Tabela TACO embutida na DLL (não vai como arquivo solto no publish). -->
+  <ItemGroup>
+    <Content Remove="Nutricao\Dados\taco.json" />
+    <EmbeddedResource Include="Nutricao\Dados\taco.json" LogicalName="Folego.Api.Nutricao.Dados.taco.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />

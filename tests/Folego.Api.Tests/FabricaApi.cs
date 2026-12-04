@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Folego.Api.Auth;
 using Folego.Api.Data;
 using Microsoft.AspNetCore.Hosting;
@@ -48,5 +51,23 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
     {
         using var escopo = Services.CreateScope();
         return await escopo.ServiceProvider.GetRequiredService<ServicoConvites>().CriarAsync(email, validade);
+    }
+
+    /// <summary>Cria uma conta nova (com convite), entra e devolve um cliente já com o token.</summary>
+    public async Task<HttpClient> CriarClienteLogadoAsync()
+    {
+        var client = CreateClient();
+        var email = $"teste-{Guid.NewGuid():N}@folego.dev";
+        const string senha = "senha-forte-123";
+
+        (await client.PostAsJsonAsync("/api/auth/registrar",
+            new RegistroRequest("Pessoa Teste", email, senha, await CriarConviteAsync()))).EnsureSuccessStatusCode();
+
+        var entrada = await client.PostAsJsonAsync("/api/auth/entrar", new EntrarRequest(email, senha));
+        entrada.EnsureSuccessStatusCode();
+        var token = (await entrada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
     }
 }

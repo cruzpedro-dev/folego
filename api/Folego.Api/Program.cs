@@ -1,5 +1,12 @@
+using System.Text.Json.Serialization;
 using Folego.Api.Auth;
+using Folego.Api.Comum;
 using Folego.Api.Data;
+using Folego.Api.Economia;
+using Folego.Api.Habitos;
+using Folego.Api.Nutricao;
+using Folego.Api.Perfis;
+using Folego.Api.Treinos;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,6 +45,12 @@ builder.Services.AddIdentityCore<Usuario>(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ServicoConvites>();
+builder.Services.AddScoped<ServicoTreino>();
+builder.Services.AddScoped<ServicoPlano>();
+
+// Enums em texto no JSON ("Emagrecer" em vez de 0).
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -84,6 +97,13 @@ app.MapGet("/api/status", () => new { app = "Fôlego", versao = "0.1.0" })
     .WithName("Status");
 
 app.MapAuth();
+app.MapPerfil();
+app.MapCheckins();
+app.MapTreino();
+app.MapHabitos();
+app.MapNutricao();
+app.MapCalendario();
+app.MapEconomia();
 
 app.Run();
 
