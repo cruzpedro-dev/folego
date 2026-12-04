@@ -4,6 +4,7 @@ using Folego.Api.Comum;
 using Folego.Api.Data;
 using Folego.Api.Economia;
 using Folego.Api.Engajamento;
+using Folego.Api.Exames;
 using Folego.Api.Habitos;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
@@ -110,6 +111,7 @@ app.MapCalendario();
 app.MapEconomia();
 app.MapEngajamento();
 app.MapCasal();
+app.MapExames();
 
 app.Run();
 

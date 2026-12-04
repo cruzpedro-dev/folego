@@ -1,5 +1,6 @@
 using Folego.Api.Economia;
 using Folego.Api.Engajamento;
+using Folego.Api.Exames;
 using Folego.Api.Habitos;
 using Folego.Api.Nutricao;
 using Folego.Api.Perfis;
@@ -49,6 +50,10 @@ public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : Identi
     public DbSet<ConviteParceria> ConvitesParceria => Set<ConviteParceria>();
 
     public DbSet<Desafio> Desafios => Set<Desafio>();
+
+    public DbSet<Exame> Exames => Set<Exame>();
+
+    public DbSet<ResultadoExame> ResultadosExames => Set<ResultadoExame>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -183,6 +188,26 @@ public class FolegoDbContext(DbContextOptions<FolegoDbContext> options) : Identi
             config.Property(c => c.MensalidadeAcademia).HasPrecision(10, 2);
             config.Property(c => c.PrecoDelivery).HasPrecision(10, 2);
             config.Property(c => c.CustoRefeicaoCasa).HasPrecision(10, 2);
+        });
+
+        // --- Exames ---
+
+        builder.Entity<Exame>(e =>
+        {
+            e.HasIndex(x => new { x.UsuarioId, x.Data });
+            e.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Laboratorio).HasMaxLength(100);
+            e.Property(x => x.Observacao).HasMaxLength(500);
+            e.HasMany(x => x.Resultados).WithOne(r => r.Exame).HasForeignKey(r => r.ExameId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ResultadoExame>(r =>
+        {
+            r.Property(x => x.Marcador).HasMaxLength(40);
+            r.Property(x => x.Unidade).HasMaxLength(20);
+            r.Property(x => x.Valor).HasPrecision(12, 3);
+            r.Property(x => x.ReferenciaMin).HasPrecision(12, 3);
+            r.Property(x => x.ReferenciaMax).HasPrecision(12, 3);
         });
 
         // --- Gamificação e modo casal ---

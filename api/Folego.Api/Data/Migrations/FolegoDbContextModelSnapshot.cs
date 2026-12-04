@@ -324,6 +324,79 @@ namespace Folego.Api.Data.Migrations
                     b.ToTable("Parcerias");
                 });
 
+            modelBuilder.Entity("Folego.Api.Exames.Exame", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CriadoEm")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Laboratorio")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Data");
+
+                    b.ToTable("Exames");
+                });
+
+            modelBuilder.Entity("Folego.Api.Exames.ResultadoExame", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ExameId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Marcador")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal?>("ReferenciaMax")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<decimal?>("ReferenciaMin")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<string>("Unidade")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExameId");
+
+                    b.ToTable("ResultadosExames");
+                });
+
             modelBuilder.Entity("Folego.Api.Habitos.RegistroDiario", b =>
                 {
                     b.Property<int>("Id")
@@ -994,6 +1067,28 @@ namespace Folego.Api.Data.Migrations
                     b.Navigation("UsuarioB");
                 });
 
+            modelBuilder.Entity("Folego.Api.Exames.Exame", b =>
+                {
+                    b.HasOne("Folego.Api.Data.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Folego.Api.Exames.ResultadoExame", b =>
+                {
+                    b.HasOne("Folego.Api.Exames.Exame", "Exame")
+                        .WithMany("Resultados")
+                        .HasForeignKey("ExameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exame");
+                });
+
             modelBuilder.Entity("Folego.Api.Habitos.RegistroDiario", b =>
                 {
                     b.HasOne("Folego.Api.Data.Usuario", "Usuario")
@@ -1186,6 +1281,11 @@ namespace Folego.Api.Data.Migrations
             modelBuilder.Entity("Folego.Api.Engajamento.Parceria", b =>
                 {
                     b.Navigation("Desafios");
+                });
+
+            modelBuilder.Entity("Folego.Api.Exames.Exame", b =>
+                {
+                    b.Navigation("Resultados");
                 });
 
             modelBuilder.Entity("Folego.Api.Nutricao.RefeicaoFavorita", b =>
