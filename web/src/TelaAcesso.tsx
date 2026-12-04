@@ -1,5 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { cadastrar, entrar, ErroApi } from './api'
+import { Campo } from './Campo'
 
 type Modo = 'entrar' | 'cadastrar'
 
@@ -111,23 +112,5 @@ export function TelaAcesso({ aoEntrar }: Props) {
 
       <p className="aviso">Não substitui médico, nutricionista nem educador físico.</p>
     </main>
-  )
-}
-
-type CampoProps = { rotulo: string; erro?: string; dica?: string; children: ReactNode }
-
-function Campo({ rotulo, erro, dica, children }: CampoProps) {
-  return (
-    <label className={`campo${erro ? ' campo--erro' : ''}`}>
-      <span className="campo__rotulo">{rotulo}</span>
-      {children}
-      {erro ? (
-        <span className="campo__erro" role="alert">
-          {erro}
-        </span>
-      ) : (
-        dica && <span className="campo__dica">{dica}</span>
-      )}
-    </label>
   )
 }

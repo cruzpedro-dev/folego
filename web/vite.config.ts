@@ -11,6 +11,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'logo.svg', 'apple-touch-icon-180x180.png'],
+      // Recebe as notificações (public/push-sw.js) dentro do service worker gerado.
+      workbox: { importScripts: ['push-sw.js'] },
       manifest: {
         name: 'Fôlego',
         short_name: 'Fôlego',
